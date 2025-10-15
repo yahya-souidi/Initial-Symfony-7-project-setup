@@ -11,6 +11,7 @@ use App\Entity\Article;                         // Entité Article
 use App\Repository\ArticleRepository;           // Lecture (Find/FindAll)
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use App\Form\ArticleType;
 
 class IndexController extends AbstractController
 {
@@ -46,11 +47,13 @@ public function home(ArticleRepository $articleRepository): Response // Injectio
 public function new(Request $request, EntityManagerInterface $entityManager): Response
 {
     $article = new Article();
-    $form = $this->createFormBuilder($article)
+   /* $form = $this->createFormBuilder($article)
         ->add('nom', TextType::class)
         ->add('prix', TextType::class)
         ->add('save', SubmitType::class, ['label' => 'Créer'])
         ->getForm();
+*/
+$form = $this->createForm(ArticleType::class, $article);
 
     $form->handleRequest($request);
 
@@ -78,11 +81,7 @@ public function show(Article $article): Response // Auto-injection de l'objet!
   #[Route('/article/edit/{id}', name: 'edit_article', methods: ['GET', 'POST'])]
 public function edit(Request $request, Article $article, EntityManagerInterface $entityManager): Response // Injection de l'objet et du Manager!
 {
-    $form = $this->createFormBuilder($article)
-        ->add('nom', TextType::class)
-        ->add('prix', TextType::class)
-        ->add('save', SubmitType::class, ['label' => 'Modifier'])
-        ->getForm();
+   $form = $this->createForm(ArticleType::class, $article);
 
     $form->handleRequest($request);
 

@@ -5,7 +5,7 @@
 {% block body %}
     <h1 class="mb-4">Ajouter un nouvel Article</h1>
     
-    {{ form_start(form) }}
+      {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
         <div class="mb-3">
             {{ form_row(form.nom, {'attr': {'class': 'form-control'}}) }}
         </div>
@@ -13,7 +13,7 @@
             {{ form_row(form.prix, {'attr': {'class': 'form-control'}}) }}
         </div>
         
-        {{ form_row(form.save, {'attr': {'class': 'btn btn-success'}}) }}
+        <button type="submit" class="btn btn-success">Créer</button>
     {{ form_end(form) }}
-    
+  
 {% endblock %}
