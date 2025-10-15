@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} Ajouter Article{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Ajouter un nouvel Article</h1>
+    
+    {{ form_start(form) }}
+        <div class="mb-3">
+            {{ form_row(form.nom, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="mb-3">
+            {{ form_row(form.prix, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        
+        {{ form_row(form.save, {'attr': {'class': 'btn btn-success'}}) }}
+    {{ form_end(form) }}
+    
+{% endblock %}
