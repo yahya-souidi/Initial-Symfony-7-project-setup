@@ -12,18 +12,38 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Entity\PropertySearch;
+use App\Form\PropertySearchType;
+
 
 class IndexController extends AbstractController
 {
-    #[Route('/', name: 'article_list')]
-    public function home(ArticleRepository $articleRepository): Response
+        #[Route('/', name: 'article_list')]
+    public function index(Request $request, EntityManagerInterface $em): Response
     {
-        $articles = $articleRepository->findAll();
-        
+        $propertySearch = new PropertySearch();
+        $form = $this->createForm(PropertySearchType::class, $propertySearch);
+        $form->handleRequest($request);
+
+        $articles = [];
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $nom = $propertySearch->getNom();
+
+            if ($nom) {
+                $articles = $em->getRepository(Article::class)->findBy(['nom' => $nom]);
+            } else {
+                $articles = $em->getRepository(Article::class)->findAll();
+            }
+        }
+
         return $this->render('articles/index.html.twig', [
+            'form' => $form->createView(),
             'articles' => $articles,
+            'submitted' => $form->isSubmitted(),
         ]);
     }
+
 
     #[Route('/article/new', name: 'new_article')]
     public function newArticle(Request $request, EntityManagerInterface $em): Response
