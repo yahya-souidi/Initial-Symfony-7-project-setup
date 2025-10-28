@@ -13,47 +13,54 @@ class Article
     #[ORM\Column]
     private ?int $id = null;
 
-    /*#[ORM\Column(type:'string',length:255)]
-    private ?string $nom=null;
-#[ORM\Column (type:'decimal')]
-    private ?string $prix=null;
-*/
-#[ORM\Column(type: 'string', length: 255)]
-#[Assert\Length(
-    min: 5,
-    max: 50,
-    minMessage: "Le nom d'un article doit comporter au moins {{ limit }} caractères",
-    maxMessage: "Le nom d'un article doit comporter au plus {{ limit }} caractères"
-)]
-private ?string $nom = null;
+    #[ORM\Column(length: 255)]
+    private ?string $nom = null;
 
-#[ORM\Column(type: 'decimal', precision: 10, scale: 0)]
-#[Assert\NotEqualTo(
-    value: 0,
-    message: "Le prix d'un article ne doit pas être égal à 0"
-)]
-private ?string $prix = null;
+    #[ORM\Column]
+    private ?float $prix = null;
 
+    #[ORM\ManyToOne(inversedBy: 'articles')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Category $category = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
-    public function getNom():?string{
+
+    public function getNom(): ?string
+    {
         return $this->nom;
     }
-    public function getPrix():?string{
+
+    public function setNom(string $nom): static
+    {
+        $this->nom = $nom;
+
+        return $this;
+    }
+
+    public function getPrix(): ?float
+    {
         return $this->prix;
     }
 
-    public function setNom(?string $nom)
+    public function setPrix(float $prix): static
     {
-        $this->nom = $nom;
-    
+        $this->prix = $prix;
+
+        return $this;
     }
 
-    public function setPrix(?string $prix)
+    public function getCategory(): ?Category
     {
-        $this->prix = $prix;  
+        return $this->category;
+    }
+
+    public function setCategory(?Category $category): static
+    {
+        $this->category = $category;
+
+        return $this;
     }
 }

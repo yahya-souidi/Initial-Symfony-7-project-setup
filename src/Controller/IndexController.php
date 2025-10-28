@@ -1,106 +1,104 @@
 <?php
 
-// src/Controller/IndexController.php
 namespace App\Controller;
+
+use App\Entity\Article;
+use App\Entity\Category;
+use App\Form\ArticleType;
+use App\Form\CategoryType;
+use App\Repository\ArticleRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route; // Routing moderne
-use Doctrine\ORM\EntityManagerInterface;       // CRUD (Persist/Flush/Remove)
-use App\Entity\Article;                         // Entité Article
-use App\Repository\ArticleRepository;           // Lecture (Find/FindAll)
-use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
-use App\Form\ArticleType;
+use Symfony\Component\Routing\Attribute\Route;
 
 class IndexController extends AbstractController
 {
-    // --- 1. Opération CREATE (Ajout de test - Étape 7 du TP) ---
-    // Remplacement de l'annotation /** @Route("/article/save") */
-    // et injection de l'EntityManagerInterface
-    #[Route('/article/save')]
-public function save(EntityManagerInterface $entityManager): Response // Injection!
-{
-    $article = new Article();
-    $article->setNom('Article 1');
-    $article->setPrix(1000); // Test data
-    
-    $entityManager->persist($article);
-    $entityManager->flush();
-    
-    return new Response('Article enregistré avec id ' . $article->getId());
-}
-
-    // --- 2. Opération READ ALL (home - Étape 11 du TP) ---
-    // Remplacement de l'annotation et injection du Repository
     #[Route('/', name: 'article_list')]
-public function home(ArticleRepository $articleRepository): Response // Injection du Repository!
-{
-    $articles = $articleRepository->findAll();
+    public function home(ArticleRepository $articleRepository): Response
+    {
+        $articles = $articleRepository->findAll();
+        
+        return $this->render('articles/index.html.twig', [
+            'articles' => $articles,
+        ]);
+    }
 
-    return $this->render('articles/index.html.twig', ['articles' => $articles]);
-}
+    #[Route('/article/new', name: 'new_article')]
+    public function newArticle(Request $request, EntityManagerInterface $em): Response
+    {
+        $article = new Article();
+        $form = $this->createForm(ArticleType::class, $article);
+        $form->handleRequest($request);
 
- // --- 3. Opération CREATE via formulaire (new - Étape 14 du TP) ---
-    // Remplacement des annotations @Route/@Method et injection de l'EntityManager
-    #[Route('/article/new', name: 'new_article', methods: ['GET', 'POST'])]
-public function new(Request $request, EntityManagerInterface $entityManager): Response
-{
-    $article = new Article();
-   /* $form = $this->createFormBuilder($article)
-        ->add('nom', TextType::class)
-        ->add('prix', TextType::class)
-        ->add('save', SubmitType::class, ['label' => 'Créer'])
-        ->getForm();
-*/
-$form = $this->createForm(ArticleType::class, $article);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($article);
+            $em->flush();
 
-    $form->handleRequest($request);
+            $this->addFlash('success', 'Article ajouté avec succès !');
+            return $this->redirectToRoute('article_list');
+        }
 
-    if ($form->isSubmitted() && $form->isValid()) {
-        $entityManager->persist($article);
-        $entityManager->flush();
+        return $this->render('articles/new.html.twig', [
+            'form' => $form,
+        ]);
+    }
+
+    #[Route('/article/{id}', name: 'article_show', requirements: ['id' => '\d+'])]
+    public function show(Article $article): Response
+    {
+        return $this->render('articles/show.html.twig', [
+            'article' => $article,
+        ]);
+    }
+
+    #[Route('/article/edit/{id}', name: 'article_edit')]
+    public function edit(Article $article, Request $request, EntityManagerInterface $em): Response
+    {
+        $form = $this->createForm(ArticleType::class, $article);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            $this->addFlash('success', 'Article modifié avec succès !');
+            return $this->redirectToRoute('article_list');
+        }
+
+        return $this->render('articles/edit.html.twig', [
+            'form' => $form,
+            'article' => $article,
+        ]);
+    }
+
+    #[Route('/article/delete/{id}', name: 'article_delete')]
+    public function delete(Article $article, EntityManagerInterface $em): Response
+    {
+        $em->remove($article);
+        $em->flush();
+
+        $this->addFlash('success', 'Article supprimé avec succès !');
         return $this->redirectToRoute('article_list');
     }
 
-    return $this->render('articles/new.html.twig', ['form' => $form->createView()]);
-}
+    #[Route('/category/new', name: 'new_category')]
+    public function newCategory(Request $request, EntityManagerInterface $em): Response
+    {
+        $category = new Category();
+        $form = $this->createForm(CategoryType::class, $category);
+        $form->handleRequest($request);
 
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($category);
+            $em->flush();
 
-    // --- 4. Opération READ ONE (show - Étape 19 du TP) ---
-    // Remplacement de l'annotation et utilisation de l'auto-injection de l'objet Article
-    #[Route('/article/{id}', name: 'article_show')]
-public function show(Article $article): Response // Auto-injection de l'objet!
-{
-    return $this->render('articles/show.html.twig', [
-        'article' => $article
-    ]);
-}
+            $this->addFlash('success', 'Catégorie ajoutée avec succès !');
+            return $this->redirectToRoute('new_category');
+        }
 
-   
-  #[Route('/article/edit/{id}', name: 'edit_article', methods: ['GET', 'POST'])]
-public function edit(Request $request, Article $article, EntityManagerInterface $entityManager): Response // Injection de l'objet et du Manager!
-{
-   $form = $this->createForm(ArticleType::class, $article);
-
-    $form->handleRequest($request);
-
-    if ($form->isSubmitted() && $form->isValid()) {
-        $entityManager->flush(); // Les modifications sont enregistrées automatiquement
-        return $this->redirectToRoute('article_list');
+        return $this->render('articles/newCategory.html.twig', [
+            'form' => $form,
+        ]);
     }
-
-    return $this->render('articles/edit.html.twig', ['form' => $form->createView()]);
 }
-
-#[Route('/article/delete/{id}', name: 'delete_article', methods: ['DELETE', 'POST'])] 
-public function delete(Article $article, EntityManagerInterface $entityManager): Response
-{
-    $entityManager->remove($article);
-    $entityManager->flush();
-    
-    return $this->redirectToRoute('article_list');
-}
-
-}
-?>
